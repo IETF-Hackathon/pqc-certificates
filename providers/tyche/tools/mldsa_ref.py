@@ -1,6 +1,6 @@
-"""mldsa_ref.py: a plain-Python ML-DSA (FIPS 204) used ONLY to craft test cases (lane K7).
+"""mldsa_ref.py: a plain-Python ML-DSA (FIPS 204) used ONLY to build and check test artifacts.
 Written from FIPS 204 (August 2024) algorithm numbers given in comments. Not constant time; test keys only.
-Parameter sets 44/65/87. Cross-checked against pyca/cryptography 49.0.0 and mldsa-native 2.1.0 (see notes.md)."""
+Parameter sets 44/65/87. Cross-checked against pyca/cryptography 49.0.0 by make_tyche_artifacts.py and zoo.py."""
 import hashlib
 
 Q = 8380417

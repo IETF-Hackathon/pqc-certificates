@@ -9,7 +9,7 @@
 
 Two independent verifiers run side by side; an artifact gets `Y` only when both agree.
 
-1. [pyca/cryptography](https://github.com/pyca/cryptography) 49.0.0 (OpenSSL 3.5 backend): X.509 parsing,
+1. [pyca/cryptography](https://github.com/pyca/cryptography) 49.0.0 (its wheel bundles OpenSSL 4.0.1): X.509 parsing,
    ML-DSA signature verification, loading of the seed private-key form.
 2. `tools/mldsa_ref.py`: a plain-Python ML-DSA written from the text of FIPS 204 (key generation, signing,
    verification, all encodings), plus `tools/mldsa_keys.py` for the three private-key forms of RFC 9881

@@ -1,4 +1,4 @@
-"""ML-DSA private-key forms (RFC 9881 / FIPS 204) on top of the lab's plain-Python mldsa_ref.
+"""ML-DSA private-key forms (RFC 9881 / FIPS 204) on top of the plain-Python mldsa_ref.py in this directory.
 seed      : [0] IMPLICIT OCTET STRING (SIZE 32)      -> bytes 80 20 || seed
 expandedKey: OCTET STRING (SIZE sk)                   -> bytes 04 82 LL LL || sk
 both      : SEQUENCE { seed OCTET STRING, expandedKey OCTET STRING }

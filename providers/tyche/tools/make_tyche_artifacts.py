@@ -1,6 +1,7 @@
 """Generate Tyche's artifacts_certs_r5.zip: self-signed ML-DSA-44/65/87 trust anchors (20 years) and the three
-RFC 9881 private-key forms. Keys: pyca/cryptography (OpenSSL 3.5). Expanded keys: FIPS 204 skEncode in plain Python
-from the same seed, checked against the cryptography public key and by a sign/verify round trip.
+RFC 9881 private-key forms. Keys: pyca/cryptography (tested with 49.0.0, which bundles OpenSSL 4.0.1). Expanded
+keys: FIPS 204 skEncode in plain Python from the same seed, checked against the cryptography public key and by a
+sign/verify round trip.
 usage: python3 -I make_tyche_artifacts.py <out_dir>"""
 import sys, os, zipfile, datetime, hashlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

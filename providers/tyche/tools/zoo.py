@@ -1,7 +1,11 @@
 """Run every pure-ML-DSA trust anchor of the IETF pqc-certificates R5 zoo through two independent verifiers.
 usage: python3 -I zoo.py <providers_dir> <out_dir>
-Verifier 1: pyca/cryptography (OpenSSL 3.5 backend); verifier 2: the lab's plain-Python mldsa_ref (FIPS 204 from the text)."""
-import sys, os, zipfile, glob, csv, time, json, traceback
+<out_dir> must be new or empty: each run extracts the files it reads (trust anchors and private keys whose name
+ends in a pure ML-DSA OID) into a fresh folder per producer under it; two such zip members with the same file
+name in one producer's zip stop the run.
+Verifier 1: pyca/cryptography 49.0.0 (bundled OpenSSL 4.0.1); verifier 2: the plain-Python mldsa_ref.py in this
+directory (FIPS 204 from the text)."""
+import sys, os, re, zipfile, glob, csv, time, json, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mldsa_ref as ref, mldsa_keys as mk
 from cryptography import x509
@@ -9,10 +13,14 @@ from cryptography.hazmat.primitives.asymmetric import mldsa
 from cryptography.hazmat.primitives import serialization as ser
 
 class SkipArtifact(Exception): pass
+# the only zip members this script reads: <base ending in a pure ML-DSA OID>_{ta,seed_priv,expandedkey_priv,both_priv}.der
+WANTED = re.compile(r"(%s)_(ta|seed_priv|expandedkey_priv|both_priv)\.der" % "|".join(".*" + re.escape(o) for o in mk.OIDS))
 CRYPTO_PUB = {44: mldsa.MLDSA44PublicKey, 65: mldsa.MLDSA65PublicKey, 87: mldsa.MLDSA87PublicKey}
 providers_dir, out_dir = sys.argv[1], sys.argv[2]
+if os.path.isdir(out_dir) and os.listdir(out_dir):
+    sys.exit("zoo.py: %s is not empty; give a new or empty output folder" % out_dir)
 os.makedirs(out_dir, exist_ok=True)
-log = open(os.path.join(out_dir, "zoo-log.txt"), "a")
+log = open(os.path.join(out_dir, "zoo-log.txt"), "w")
 def L(*a):
     s = " ".join(str(x) for x in a); print(s, flush=True); log.write(s + "\n"); log.flush()
 
@@ -64,17 +72,22 @@ def check_private(path, ps, pk_cert):
         res["consistent"] = sk_from_seed == forms["sk"]
     return res, notes
 
-summary = {}
+summary, seen = {}, {}
 zips = sorted(glob.glob(os.path.join(providers_dir, "*", "artifacts_certs_r5.zip")) + glob.glob(os.path.join(providers_dir, "*", "*", "artifacts_certs_r5.zip")))
 for zp in zips:
     rel = os.path.relpath(os.path.dirname(zp), providers_dir)
     producer = rel.replace("/", "_")
-    xdir = os.path.join(out_dir, "x", producer); os.makedirs(xdir, exist_ok=True)
+    if producer in seen: sys.exit("zoo.py: %s and %s both map to producer name %s" % (seen[producer], rel, producer))
+    seen[producer] = rel
+    xdir = os.path.join(out_dir, "x", producer); os.makedirs(xdir)  # fresh: out_dir was empty
     with zipfile.ZipFile(zp) as z:
-        names = [n for n in z.namelist() if n.endswith(".der") and not n.endswith("/")]
+        names = [n for n in z.namelist() if not n.endswith("/") and WANTED.fullmatch(os.path.basename(n))]
+        first = {}
         for n in names:
-            dest = os.path.join(xdir, os.path.basename(n))
-            if not os.path.exists(dest): open(dest, "wb").write(z.read(n))
+            b = os.path.basename(n)
+            if b in first: sys.exit("zoo.py: %s: members %s and %s have the same file name" % (zp, first[b], n))
+            first[b] = n
+            with open(os.path.join(xdir, b), "xb") as f: f.write(z.read(n))
     rows = []
     tas = sorted(f for f in os.listdir(xdir) if f.endswith("_ta.der"))
     for ta in tas:
