@@ -1,0 +1,11 @@
+[package]
+name = "qtv-x509-signer"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+qtv-crypto = { version = "0.6.5", features = ["cnsa2"] }
+
+[[bin]]
+name = "qtv-signer"
+path = "src/main.rs"
