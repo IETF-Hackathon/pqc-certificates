@@ -1,0 +1,31 @@
+provider,algorithm,operation,result,notes
+algovoi-bubble,ERA-KDF,derive,PASS,
+algovoi-bubble,SIGN-BINDING,sign-verify,PASS,
+algovoi-bubble,SHRED-INTENT,execute,PASS,
+algovoi-bubble,DESTROY-ORDER,destroy,PASS,
+algovoi-bubble,EXPOSURE-REPORT,generate,PASS,
+algovoi-bubble,CANARY,prove,PASS,
+algovoi-bubble,SUITE-REGISTRY,negotiate,PASS,
+algovoi-bubble,MIGRATION-WINDOW,negotiate-close,PASS,
+algovoi-bubble,BUBBLE-MERGE,merge,PASS,
+algovoi-bubble,PQC-KAT,keygen-encaps,PASS,
+algovoi-bubble,HYBRID-SIG,sign-verify,PASS,
+algovoi-bubble,ML-KEM-768,keygen,PASS,
+algovoi-bubble,ML-KEM-768,encapsulate,PASS,
+algovoi-bubble,ML-KEM-768,decapsulate,PASS,
+algovoi-bubble,ML-DSA-65,keygen,PASS,
+algovoi-bubble,ML-DSA-65,sign,PASS,
+algovoi-bubble,ML-DSA-65,verify,PASS,
+algovoi-bubble,X448,keygen,PASS,
+algovoi-bubble,X448,key-agreement,PASS,
+algovoi-bubble,AES-256-GCM,encrypt,PASS,
+algovoi-bubble,AES-256-GCM,decrypt,PASS,
+algovoi-bubble,HKDF-SHA256,derive,PASS,
+algovoi-bubble,SHAMIR-THRESHOLD,split,PASS,
+algovoi-bubble,SHAMIR-THRESHOLD,reconstruct,PASS,
+algovoi-bubble,ML-KEM-768+X448,hybrid-kex,PASS,hybrid composition
+algovoi-bubble,ML-DSA-65+ML-KEM-768,hybrid-sig,PASS,dual signing
+algovoi-bubble,SCITT,statement-sign,PASS,COSE Sig_structure
+algovoi-bubble,SCITT,receipt-verify,PASS,ES256/Ed25519/MMR
+algovoi-bubble,CHAIN-BINDING,habitat-digest,PASS,116 habitats
+algovoi-bubble,CHAIN-BINDING,cross-chain-refusal,PASS,13340/13340 refused
