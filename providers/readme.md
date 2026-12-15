@@ -1,3 +1,7 @@
+# License note
+
+All code files and zips containing sample data contained under `providers/` are intended to be directly processed by a computer and therefore are Code Components as defined in Section 4 of the IETF Trust Legal Provisions version 5 and are licensed under the Revised BSD License
+
 # List of providers
 
 # BouncyCastle
