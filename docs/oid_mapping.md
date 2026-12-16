@@ -552,3 +552,12 @@ Required for testing https://datatracker.ietf.org/doc/draft-ietf-lamps-certdisco
 | certDiscovery | 1.3.6.1.5.5.7.48.99 | draft-ietf-lamps-certdiscovery |
 | certDiscoverySelfLocation | 1.3.6.1.5.5.7.48.98 | draft-ietf-lamps-certdiscovery |
 | relatedCertificateDescriptor | 1.3.6.1.5.5.7.8.99 | draft-ietf-lamps-certdiscovery |
+
+## Alternate Issuer for PQ OPT-Out Certificate OID and Codepoint 
+Required for testing https://datatracker.ietf.org/doc/draft-davidben-lamps-turducken-certs/
+
+| Object ID Type | OID | Reference
+| ----------- | ----------- | ----------- |
+| id-pe-outerCertificateBinding | 1.3.6.1.4.1.11129.2.4.8 | draft-davidben-lamps-turducken-certs |
+| id-ce-embeddedSCT-CTv1 | 1.3.6.1.4.1.11129.2.4.2 | RFC 6962 Section 3.3 |
+| alternate_issuer_info | code point value (0x3EA8) | draft-ietf-lamps-certdiscovery |
