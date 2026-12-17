@@ -180,3 +180,11 @@ All code files and zips containing sample data contained under `providers/` are 
 * Company website: https://seventhsense.ai
 * Implementation: Open source
 * Implementation link: https://github.com/codespree/quantcrypt
+
+# Tyche Institute
+
+* Provider short name: `tyche`
+* Company name: Tyche Institute
+* Company website: https://tyche.institute
+* Implementation: Open source (pyca/cryptography + plain-Python FIPS 204 reference)
+* Implementation link: https://github.com/IETF-Hackathon/pqc-certificates/tree/master/providers/tyche/tools
