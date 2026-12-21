@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
@@ -24,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
@@ -74,6 +76,9 @@ public class Test {
         if (!new File(filename).exists()) {
             return;
         }
+        var hash = HexFormat.of().formatHex(
+                MessageDigest.getInstance("SHA-256")
+                        .digest(Files.readAllBytes(Path.of(filename))));
         try (var fis = new FileInputStream(filename);
                 var zis = new ZipInputStream(fis)) {
             var cf = CertificateFactory.getInstance("X.509");
@@ -191,9 +196,9 @@ public class Test {
         }
         if (!output.isEmpty()) {
             try (var w = Files.newBufferedWriter(dir.resolve(provider + "_openjdk.csv"))) {
-                w.write("key_algorithm_oid,type,test_result\n");
+                w.write("key_algorithm_oid,type,test_result,zip_sha256\n");
                 for (var line : output) {
-                    w.write(line + "\n");
+                    w.write(line + "," + hash + "\n");
                 }
             }
         }

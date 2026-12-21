@@ -1,3 +1,3 @@
-key_algorithm_oid,type,test_result
-2.16.840.1.101.3.4.4.2,cert,Y
-2.16.840.1.101.3.4.4.3,cert,Y
+key_algorithm_oid,type,test_result,zip_sha256
+2.16.840.1.101.3.4.4.2,cert,Y,bba2553caeeae2dc0f59775b4b70a3c364fd3f47b7f0229e928e17ecd1e8cfed
+2.16.840.1.101.3.4.4.3,cert,Y,bba2553caeeae2dc0f59775b4b70a3c364fd3f47b7f0229e928e17ecd1e8cfed
