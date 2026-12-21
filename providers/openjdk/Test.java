@@ -244,7 +244,8 @@ public class Test {
                 var doid = nn.getValue();
                 var dname = OID_2_NAME.get(doid);
                 var g1 = new CertAndKeyGen(dname, dname);
-                g1.generate(-1);
+                g1.setRandom(random);
+                g1.generate(dname);
                 var exts = new CertificateExtensions();
                 exts.setExtension("bc", new BasicConstraintsExtension(true, -1));
                 var ku = new KeyUsageExtension();
@@ -252,7 +253,8 @@ public class Test {
                 exts.setExtension("ku", ku);
                 var c1 = g1.getSelfCertificate(new X500Name("CN=" + dname), new Date(), 100 * 365 * 86400L, exts);
                 var g2 = new CertAndKeyGen(kname, dname, null, g1.getPrivateKey(), new X500Name("CN=" + dname));
-                g2.generate(-1);
+                g2.setRandom(random);
+                g2.generate(kname);
                 // The getSelfCertificate name could be misleading. It can also generate certs signed by others.
                 var c2 = g2.getSelfCertificate(new X500Name("CN=" + kname), new Date(), 100 * 365 * 86400L);
                 byte[] bytes1 = c1.getEncoded();
