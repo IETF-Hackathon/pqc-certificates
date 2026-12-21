@@ -1,5 +1,6 @@
 import sun.security.pkcs.NamedPKCS8Key;
 import sun.security.tools.keytool.CertAndKeyGen;
+import sun.security.util.KnownOIDs;
 import sun.security.x509.BasicConstraintsExtension;
 import sun.security.x509.CertificateExtensions;
 import sun.security.x509.KeyUsageExtension;
@@ -15,15 +16,18 @@ import java.nio.file.Path;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
 import java.security.spec.NamedParameterSpec;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
@@ -74,6 +78,9 @@ public class Test {
         if (!new File(filename).exists()) {
             return;
         }
+        var hash = HexFormat.of().formatHex(
+                MessageDigest.getInstance("SHA-256")
+                        .digest(Files.readAllBytes(Path.of(filename))));
         try (var fis = new FileInputStream(filename);
                 var zis = new ZipInputStream(fis)) {
             var cf = CertificateFactory.getInstance("X.509");
@@ -138,7 +145,7 @@ public class Test {
                             allcerts.put(oid, cf.generateCertificate(new ByteArrayInputStream(bytes)));
                         } catch (Exception e) {
                             System.out.println("cannot parse cert: " + zname + ": " + e);
-                            failed.add(oid);
+                            failed.add(oid + ",cert");
                         }
                     }
                     default -> {
@@ -149,6 +156,10 @@ public class Test {
         }
         for (var oid : allct.keySet()) {
             try {
+                if (!allkeys.containsKey(oid)) {
+                    System.out.println("No key to decapsulate");
+                    continue;
+                }
                 var kem = KEM.getInstance(oid);
                 var e = kem.newDecapsulator(allkeys.get(oid));
                 if (!Arrays.equals(e.decapsulate(allct.get(oid)).getEncoded(), allss.get(oid))) {
@@ -159,16 +170,18 @@ public class Test {
                 }
             } catch (Exception e) {
                 System.out.println("cannot decapsulate: " + e);
-                failed.add(oid);
+                failed.add(oid + ",consistent");
             }
         }
         for (var oid : allcerts.keySet()) {
             try {
-                var pk = KEM_2_DSA.containsKey(oid)
-                        ? allcerts.get(KEM_2_DSA.get(oid))
-                        : allcerts.get(oid);
+                var cert = (X509Certificate) allcerts.get(oid);
+                // Signers for ML-KEM cert should follow KEM_2_DSA, but
+                // some vendors do not follow it. So we use the actual
+                // signature algorithm.
+                var pk = allcerts.get(KnownOIDs.findMatch(cert.getSigAlgName()).value());
                 if (pk != null) {
-                    allcerts.get(oid).verify(pk.getPublicKey());
+                    cert.verify(pk.getPublicKey());
                     passed.add(oid + ",cert");
                 }
             } catch (Exception e) {
@@ -191,9 +204,9 @@ public class Test {
         }
         if (!output.isEmpty()) {
             try (var w = Files.newBufferedWriter(dir.resolve(provider + "_openjdk.csv"))) {
-                w.write("key_algorithm_oid,type,test_result\n");
+                w.write("key_algorithm_oid,type,test_result,zip_sha256\n");
                 for (var line : output) {
-                    w.write(line + "\n");
+                    w.write(line + "," + hash + "\n");
                 }
             }
         }
@@ -244,7 +257,8 @@ public class Test {
                 var doid = nn.getValue();
                 var dname = OID_2_NAME.get(doid);
                 var g1 = new CertAndKeyGen(dname, dname);
-                g1.generate(-1);
+                g1.setRandom(random);
+                g1.generate(dname);
                 var exts = new CertificateExtensions();
                 exts.setExtension("bc", new BasicConstraintsExtension(true, -1));
                 var ku = new KeyUsageExtension();
@@ -252,7 +266,8 @@ public class Test {
                 exts.setExtension("ku", ku);
                 var c1 = g1.getSelfCertificate(new X500Name("CN=" + dname), new Date(), 100 * 365 * 86400L, exts);
                 var g2 = new CertAndKeyGen(kname, dname, null, g1.getPrivateKey(), new X500Name("CN=" + dname));
-                g2.generate(-1);
+                g2.setRandom(random);
+                g2.generate(kname);
                 // The getSelfCertificate name could be misleading. It can also generate certs signed by others.
                 var c2 = g2.getSelfCertificate(new X500Name("CN=" + kname), new Date(), 100 * 365 * 86400L);
                 byte[] bytes1 = c1.getEncoded();
