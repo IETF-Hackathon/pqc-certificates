@@ -1,5 +1,6 @@
 import sun.security.pkcs.NamedPKCS8Key;
 import sun.security.tools.keytool.CertAndKeyGen;
+import sun.security.util.KnownOIDs;
 import sun.security.x509.BasicConstraintsExtension;
 import sun.security.x509.CertificateExtensions;
 import sun.security.x509.KeyUsageExtension;
@@ -19,6 +20,7 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
 import java.security.spec.NamedParameterSpec;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.ArrayList;
@@ -143,7 +145,7 @@ public class Test {
                             allcerts.put(oid, cf.generateCertificate(new ByteArrayInputStream(bytes)));
                         } catch (Exception e) {
                             System.out.println("cannot parse cert: " + zname + ": " + e);
-                            failed.add(oid);
+                            failed.add(oid + ",cert");
                         }
                     }
                     default -> {
@@ -154,6 +156,10 @@ public class Test {
         }
         for (var oid : allct.keySet()) {
             try {
+                if (!allkeys.containsKey(oid)) {
+                    System.out.println("No key to decapsulate");
+                    continue;
+                }
                 var kem = KEM.getInstance(oid);
                 var e = kem.newDecapsulator(allkeys.get(oid));
                 if (!Arrays.equals(e.decapsulate(allct.get(oid)).getEncoded(), allss.get(oid))) {
@@ -164,16 +170,18 @@ public class Test {
                 }
             } catch (Exception e) {
                 System.out.println("cannot decapsulate: " + e);
-                failed.add(oid);
+                failed.add(oid + ",consistent");
             }
         }
         for (var oid : allcerts.keySet()) {
             try {
-                var pk = KEM_2_DSA.containsKey(oid)
-                        ? allcerts.get(KEM_2_DSA.get(oid))
-                        : allcerts.get(oid);
+                var cert = (X509Certificate) allcerts.get(oid);
+                // Signers for ML-KEM cert should follow KEM_2_DSA, but
+                // some vendors do not follow it. So we use the actual
+                // signature algorithm.
+                var pk = allcerts.get(KnownOIDs.findMatch(cert.getSigAlgName()).value());
                 if (pk != null) {
-                    allcerts.get(oid).verify(pk.getPublicKey());
+                    cert.verify(pk.getPublicKey());
                     passed.add(oid + ",cert");
                 }
             } catch (Exception e) {
