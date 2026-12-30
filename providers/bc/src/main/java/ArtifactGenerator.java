@@ -317,7 +317,7 @@ public class ArtifactGenerator
 
             X509Certificate taCert = createTACertificate(algNames[count], taKp);
             X509CRLHolder taCrl = createTACrl(algNames[count], taKp);
-            PKCS10CertificationRequest caCsr = createCACSR(algNames[count], eeKp);
+            PKCS10CertificationRequest caCsr = createCACSR(algNames[count], caKp);
             X509Certificate caCert = createCACertificate(algNames[count], taKp, caKp);
             X509CRLHolder caCrl = createCACrl(algNames[count], caKp);
             PKCS10CertificationRequest eeCsr = createEECSR(algNames[count], eeKp);
