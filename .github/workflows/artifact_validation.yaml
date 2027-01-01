@@ -46,13 +46,13 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: Install OpenSSL 3.6
+      - name: Install OpenSSL (3.6 or later)
         run: |
             apt-get update
             apt-get install -y zip unzip openssl
             openssl version
-            openssl version | grep -q '^OpenSSL 3\.6\.' || { echo "Expected OpenSSL 3.6"; exit 1; }
-      - name: Test CMS artifacts with OpenSSL 3.6
+            dpkg --compare-versions "$(openssl version | cut -d' ' -f2)" ge 3.6 || { echo "Expected OpenSSL 3.6 or later"; exit 1; }
+      - name: Test CMS artifacts with OpenSSL
         run: ./src/test_cms_v3_openssl.sh
       - name: Save artifacts
         uses: actions/upload-artifact@v4

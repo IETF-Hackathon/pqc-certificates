@@ -2,7 +2,7 @@
 
 set -x
 
-echo "Running OpenSSL 3.6 verifier." | tee $logfile
+echo "Running $(openssl version) verifier." | tee $logfile
 
 certsdir="artifacts_cms_v3"
 cmszip="artifacts_cms_v3.zip"
